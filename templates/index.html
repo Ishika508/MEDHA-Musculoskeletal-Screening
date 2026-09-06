@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDHA — Patient Details</title>
+<meta name="description" content="MEDHA — AI-assisted screening prototype for musculoskeletal risk.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=11">
+</head>
+<body>
+
+{% include 'partials/_topbar.html' %}
+
+<main class="page page--narrow">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>
+      </svg>
+      New screening · Step 1 of 4
+    </div>
+    <h1>Patient details</h1>
+    <p>Enter the patient information once — then complete the three assessments in order: knee X-ray, grip strength, and mobility tests.</p>
+  </div>
+
+  {% if resume %}
+  <a class="resume-banner" href="{{ resume.url }}">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>
+    </svg>
+    <span>Screening in progress for this session — continue with <strong>{{ resume.label }}</strong></span>
+    <svg class="icon resume-banner__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18l6-6-6-6"/>
+    </svg>
+  </a>
+  {% endif %}
+
+  {% if error %}
+  <div class="alert alert-danger" role="alert">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </svg>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  <form id="details-form" action="{{ url_for('start_screening') }}" method="post" novalidate>
+
+    <section class="card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Who is being screened?</h2>
+            <span class="subtitle">Only two fields are required</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="field-grid">
+          <div class="field">
+            <label for="patient_id">Patient ID <span class="req">*</span></label>
+            <input type="text" id="patient_id" name="patient_id" placeholder="e.g. 24301" maxlength="30" required autocomplete="off">
+            <div class="field-error" id="error-patient_id"></div>
+          </div>
+          <div class="field">
+            <label for="sex">Sex <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="sex" name="sex" required>
+                <option value="" disabled selected>Select</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+              <svg class="icon select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </div>
+            <div class="field-error" id="error-sex"></div>
+          </div>
+          <div class="field">
+            <label for="height_cm">Height (cm) <span class="opt">optional</span></label>
+            <input type="number" id="height_cm" name="height_cm" inputmode="decimal" step="0.1" min="50" max="272" placeholder="e.g. 165">
+            <div class="field-error" id="error-height"></div>
+          </div>
+          <div class="field">
+            <label for="weight_kg">Weight (kg) <span class="opt">optional</span></label>
+            <input type="number" id="weight_kg" name="weight_kg" inputmode="decimal" step="0.1" min="2" max="350" placeholder="e.g. 62">
+            <div class="field-error" id="error-weight"></div>
+          </div>
+        </div>
+        <p class="field-hint field-hint--block">Height and weight are optional — when both are given they add a BMI note to the report.</p>
+      </div>
+    </section>
+
+    <section class="card card--flat">
+      <div class="card__body run-panel run-panel--column">
+        <div class="run-panel__note">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 8-6-16-3 8H2"/>
+          </svg>
+          <span>After saving you will be guided through: <strong>1 · Knee X-ray analysis</strong> → <strong>2 · Grip strength</strong> (ESP32 load cell) → <strong>3 · Mobility tests</strong> (camera) → combined report.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="start-btn">
+          Start screening
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+  </form>
+
+  <div class="model-chip {{ 'model-chip--ok' if model_ok else 'model-chip--warn' }}">
+    <span class="status-dot {{ 'is-connected' if model_ok else 'is-waiting' }}" aria-hidden="true"></span>
+    <span>X-ray classifier: {{ model_status }}</span>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>MEDHA — AI-assisted screening prototype</span>
+    <span class="site-footer__local">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      Local inference, on-device data
+    </span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/wizard.js') }}?v=11"></script>
+</body>
+</html>

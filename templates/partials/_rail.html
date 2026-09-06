@@ -1,0 +1,19 @@
+{# Expects `steps`: dict with details/xray/grip/vision/result -> active|done|pending #}
+<nav class="workflow-rail" aria-label="Screening progress">
+  {% set labels = [('details', '1', 'Details', 'index'),
+                   ('xray', '2', 'X-ray', 'screen_xray'),
+                   ('grip', '3', 'Grip strength', 'screen_grip'),
+                   ('vision', '4', 'Mobility tests', 'screen_vision'),
+                   ('result', '5', 'Result', 'result')] %}
+  {% for key, num, label, route in labels %}
+    {% if not loop.first %}<div class="workflow-rail__connector"></div>{% endif %}
+    {% set st = steps[key] %}
+    <div class="workflow-rail__step is-{{ st }}">
+      {% if st == 'done' %}
+        <span class="num" aria-label="completed">&#10003;</span><a href="{{ url_for(route) }}">{{ label }}</a>
+      {% else %}
+        <span class="num">{{ num }}</span>{{ label }}
+      {% endif %}
+    </div>
+  {% endfor %}
+</nav>

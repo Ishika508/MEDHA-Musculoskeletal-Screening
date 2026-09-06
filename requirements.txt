@@ -1,0 +1,9 @@
+Flask>=3.0
+numpy>=1.26
+Pillow>=10.0
+
+# Optional — LiteRT runtime used to run medha_model.tflite on-device.
+# Install only if you have the real model file:
+#   pip install ai-edge-litert
+# Without it, MEDHA automatically uses a demo image-statistics classifier.
+requests>=2.31

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDHA — Step 2 · Knee X-ray Analysis</title>
+<meta name="description" content="MEDHA — knee X-ray AI analysis step.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=11">
+</head>
+<body>
+
+{% include 'partials/_topbar.html' %}
+
+<main class="page page--narrow">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      Assessment 1 of 3 · Knee X-ray
+    </div>
+    <h1>Knee X-ray analysis</h1>
+    <p>Patient <strong>{{ patient_id }}</strong> · Upload a knee X-ray image. The on-device AI model grades it as normal / osteopenia / osteoporosis.</p>
+  </div>
+
+  {% include 'partials/_rail.html' %}
+
+  {% if error %}
+  <div class="alert alert-danger" role="alert">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </svg>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  <!-- ============ Analysis result (after upload) ============ -->
+  {% if xray %}
+  <section class="card">
+    <div class="card__header">
+      <div class="card__header-title">
+        <div class="card__icon card__icon--green">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </div>
+        <div>
+          <h2>X-ray analyzed</h2>
+          <span class="subtitle">Result from the real on-device model — stored for this patient</span>
+        </div>
+      </div>
+    </div>
+    <div class="card__body xray-result-layout">
+      <figure class="xray-figure xray-figure--thumb">
+        <img src="{{ url_for('static', filename='uploads/' + xray.image) }}" alt="Analyzed knee X-ray">
+      </figure>
+      <div class="xray-result-meta">
+        <div class="metric-row metric-row--stacked">
+          <div>
+            <div class="metric-label">Classification</div>
+            <div class="metric-value xray-class">{{ xray.class|capitalize }}</div>
+          </div>
+          <div>
+            <div class="metric-label">Model confidence</div>
+            <div class="metric-value">{{ '%.0f'|format(xray.confidence * 100) }}%</div>
+          </div>
+        </div>
+        <div class="progress-bar progress-bar--block" role="img" aria-label="AI confidence {{ '%.0f'|format(xray.confidence * 100) }} percent">
+          <span class="progress-bar__fill" style="width: {{ '%.0f'|format(xray.confidence * 100) }}%;"></span>
+        </div>
+        <form action="{{ url_for('screen_xray_clear') }}" method="post">
+          <button type="submit" class="btn btn-secondary btn-sm">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>
+            </svg>
+            Use a different image
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card--flat">
+    <div class="card__body run-panel run-panel--column">
+      <div class="run-panel__note">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>
+        </svg>
+        <span>Next: measure grip strength with the load-cell handle.</span>
+      </div>
+      <a class="btn btn-primary btn-lg btn-block" href="{{ url_for('screen_grip') }}">
+        Continue to grip strength
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  {% else %}
+  <!-- ============ Upload form ============ -->
+  <form id="xray-form" action="{{ url_for('screen_xray') }}" method="post" enctype="multipart/form-data" novalidate>
+    <section class="card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4m0 0L8 8m4-4l4 4"/>
+              <path d="M20 16.5A4.5 4.5 0 0 0 17.5 8 6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 8 20h10a2.5 2.5 0 0 0 0-3.5z"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Upload knee X-ray</h2>
+            <span class="subtitle">JPG, JPEG or PNG · analyzed locally by the TFLite model</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <label class="uploader" id="uploader" for="xray" tabindex="0">
+          <input type="file" id="xray" name="xray" accept=".jpg,.jpeg,.png" required>
+          <div class="uploader__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4m0 0L8 8m4-4l4 4"/>
+              <path d="M20 16.5A4.5 4.5 0 0 0 17.5 8 6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 8 20h10a2.5 2.5 0 0 0 0-3.5z"/>
+            </svg>
+          </div>
+          <div class="uploader__title">Drag &amp; drop X-ray here, or <span class="uploader__browse">browse files</span></div>
+          <div class="uploader__hint">Supported formats: JPG, JPEG, PNG</div>
+        </label>
+
+        <div class="uploader-preview" id="uploader-preview" hidden>
+          <img id="uploader-preview-img" src="" alt="Selected X-ray thumbnail preview">
+          <div class="uploader-preview__meta">
+            <div class="uploader-preview__name" id="uploader-preview-name"></div>
+            <div class="uploader-preview__size" id="uploader-preview-size"></div>
+          </div>
+          <button type="button" class="uploader-preview__remove" id="uploader-preview-remove">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+            Remove
+          </button>
+        </div>
+        <div class="field-error" id="error-xray"></div>
+      </div>
+    </section>
+
+    <section class="card card--flat">
+      <div class="card__body run-panel run-panel--column">
+        <div class="run-panel__note">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>
+          </svg>
+          <span>The classification runs on this computer using the bundled neural network — no image leaves the machine.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="analyze-btn" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+            <polygon points="6 3 20 12 6 21"/>
+          </svg>
+          Analyze X-ray
+        </button>
+        <div class="run-progress" id="run-progress" hidden>
+          <div class="run-progress__row is-active"><span class="run-progress__dot"></span> Running model…</div>
+        </div>
+      </div>
+    </section>
+  </form>
+  {% endif %}
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>MEDHA — AI-assisted screening prototype</span>
+    <span class="site-footer__local">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      Local inference, on-device data
+    </span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/step_xray.js') }}?v=11"></script>
+</body>
+</html>

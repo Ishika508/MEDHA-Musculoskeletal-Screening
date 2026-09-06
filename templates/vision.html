@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDHA Vision — Functional Mobility Assessment</title>
+<meta name="description" content="MEDHA Vision — camera-based functional mobility screening.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=11">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vision.css') }}?v=11">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand brand--link" href="{{ url_for('index') }}">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12h4l2-7 4 14 2-7h6"/>
+      </svg>
+      <div class="brand__text">
+        <span class="brand__name">MEDHA</span>
+        <span class="brand__tagline">Musculoskeletal Screening</span>
+      </div>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a class="topnav__link" href="{{ url_for('screen_resume' if flow else 'index') }}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M11 18l-6-6 6-6"/>
+        </svg>
+        {{ 'Back to screening' if flow else 'X-ray screening' }}
+      </a>
+      <span class="topnav__link is-active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 7l-7 5 7 5V7z"/>
+          <rect x="1" y="5" width="15" height="14" rx="2"/>
+        </svg>
+        MedhaVision
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M23 7l-7 5 7 5V7z"/>
+        <rect x="1" y="5" width="15" height="14" rx="2"/>
+      </svg>
+      {{ 'Assessment 3 of 3 · Mobility tests' if flow else 'MedhaVision' }}
+    </div>
+    <h1>Functional mobility assessment</h1>
+    <p>Camera-based assessment of functional mobility using chair stand, gait speed, and balance measures.</p>
+  </div>
+
+  {% if flow and steps %}
+    {% include 'partials/_rail.html' %}
+  {% endif %}
+
+  <nav class="workflow-rail" id="vision-rail" aria-label="Assessment steps">
+    <div class="workflow-rail__step is-active" data-step="chair"><span class="num">1</span>Chair stand</div>
+    <div class="workflow-rail__connector"></div>
+    <div class="workflow-rail__step" data-step="gait"><span class="num">2</span>Gait speed</div>
+    <div class="workflow-rail__connector"></div>
+    <div class="workflow-rail__step" data-step="balance"><span class="num">3</span>Balance</div>
+    <div class="workflow-rail__connector"></div>
+    <div class="workflow-rail__step" data-step="result"><span class="num">4</span>Result</div>
+  </nav>
+
+  <!-- ================= Test selection ================= -->
+  <section id="vision-setup">
+
+    <div class="card vision-intro">
+      <div class="vision-intro__text">
+        <h2>Camera-based mobility assessment</h2>
+        <p class="vision-intro__sub">Standardized clinical movement protocols analyzed on-device using computer vision pose tracking. No video data is uploaded.</p>
+
+        <div class="instruction-grid">
+          <div class="instruction-tile">
+            <div class="instruction-tile__num">1</div>
+            <div class="instruction-tile__content">
+              <h3>Choose a test</h3>
+              <p>Select an assessment module below and review protocol instructions.</p>
+            </div>
+          </div>
+          <div class="instruction-tile">
+            <div class="instruction-tile__num">2</div>
+            <div class="instruction-tile__content">
+              <h3>Position the person</h3>
+              <p>Ensure full-body visibility in frame with clear ambient lighting.</p>
+            </div>
+          </div>
+          <div class="instruction-tile">
+            <div class="instruction-tile__num">3</div>
+            <div class="instruction-tile__content">
+              <h3>Start the assessment</h3>
+              <p>Click Start and perform standardized movement repetitions.</p>
+            </div>
+          </div>
+          <div class="instruction-tile">
+            <div class="instruction-tile__num">4</div>
+            <div class="instruction-tile__content">
+              <h3>Review the results</h3>
+              <p>Evaluate SPPB sub-scores and multi-domain risk indicators.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Select a test to begin</h2>
+            <span class="subtitle">Complete all three to generate the functional mobility summary</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="test-grid">
+
+          <button type="button" class="test-card" data-test="chair" id="card-chair">
+            <div class="test-card__header">
+              <div class="test-card__icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 20V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/>
+                  <path d="M5 13h14"/>
+                  <path d="M8 21v-3M16 21v-3"/>
+                </svg>
+              </div>
+              <div class="test-card__status" id="status-chair">PENDING</div>
+            </div>
+            <div class="test-card__body">
+              <div class="test-card__title">Chair Stand Test <span class="test-card__chip">5 reps</span></div>
+              <div class="test-card__desc">Five sit-to-stand repetitions used to assess lower-limb functional performance.</div>
+              <div class="test-card__meta">5 reps · ~30 seconds</div>
+            </div>
+          </button>
+
+          <button type="button" class="test-card" data-test="gait" id="card-gait">
+            <div class="test-card__header">
+              <div class="test-card__icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="13" cy="4" r="2"/>
+                  <path d="M13 6l-2 6 3 3 1 6"/>
+                  <path d="M11 12l-3 2-2 5"/>
+                  <path d="M14 9l4 2h3"/>
+                </svg>
+              </div>
+              <div class="test-card__status" id="status-gait">PENDING</div>
+            </div>
+            <div class="test-card__body">
+              <div class="test-card__title">Gait Speed Test <span class="test-card__chip">4 m walk</span></div>
+              <div class="test-card__desc">Four-meter timed walk used to assess habitual gait velocity.</div>
+              <div class="test-card__meta">4 m walk · ~15 seconds</div>
+            </div>
+          </button>
+
+          <button type="button" class="test-card" data-test="balance" id="card-balance">
+            <div class="test-card__header">
+              <div class="test-card__icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="5" r="2"/>
+                  <path d="M12 7v5"/>
+                  <path d="M12 12l-4 8M12 12l4 8"/>
+                  <path d="M8 14h8"/>
+                </svg>
+              </div>
+              <div class="test-card__status" id="status-balance">PENDING</div>
+            </div>
+            <div class="test-card__body">
+              <div class="test-card__title">Balance Test <span class="test-card__chip">10 s hold</span></div>
+              <div class="test-card__desc">Ten-second quiet stance hold used to measure postural sway stability.</div>
+              <div class="test-card__meta">10 s hold · ~15 seconds</div>
+            </div>
+          </button>
+
+        </div>
+
+        <div class="camera-note">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8h.01M11 12h1v4h1"/>
+          </svg>
+          <span>Position the camera so the participant's full body is visible in the frame facing the camera lens.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Active test stage ================= -->
+  <section id="vision-stage" hidden>
+    <div class="card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon" id="stage-icon"></div>
+          <div>
+            <h2 id="stage-title">Test</h2>
+            <span class="subtitle" id="stage-subtitle">Preparing…</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body stage-layout">
+
+        <div class="camera-panel">
+          <video id="cam" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="camera-hud">
+            <span class="hud-chip" id="hud-tracking">
+              <span class="hud-dot"></span><span id="hud-tracking-text">Loading pose model…</span>
+            </span>
+            <span class="hud-chip hud-chip--timer" id="hud-timer">0.0 s</span>
+          </div>
+          <div class="camera-error" id="camera-error" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/>
+              <path d="M12 9v4M12 17h.01"/>
+            </svg>
+            <div>
+              <strong>Camera unavailable</strong>
+              <p id="camera-error-msg">Allow camera access and try again.</p>
+              <button type="button" class="btn btn-primary" id="camera-retry">Retry</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="stage-side">
+          <div class="stage-instructions">
+            <div class="stage-instructions__label">Instructions</div>
+            <ol id="stage-steps"></ol>
+          </div>
+
+          <div class="live-metric">
+            <div class="live-metric__label" id="metric-label">Reps completed</div>
+            <div class="live-metric__value"><span id="metric-value">0</span><span class="live-metric__unit" id="metric-unit">/ 5</span></div>
+          </div>
+
+          <div class="stage-progress">
+            <div class="stage-progress__bar"><span id="stage-progress-fill"></span></div>
+            <div class="stage-progress__text" id="stage-state">Waiting to start</div>
+          </div>
+
+          <div class="stage-controls">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-start">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21"/>
+              </svg>
+              Start test
+            </button>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-finish" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+              <span id="btn-finish-label">Record result</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-abort" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+              </svg>
+              Close
+            </button>
+          </div>
+
+          <div class="remote-hint">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="3"/>
+              <path d="M12 18h.01"/>
+            </svg>
+            <span>Operator remote (open on a phone, same Wi-Fi):<br><code id="remote-url"></code></span>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Results ================= -->
+  <section id="vision-results" hidden>
+    <section class="score-banner" role="region" aria-label="Overall Risk Summary">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Radial 0-100 risk score indicator">
+          <circle class="score-ring__track" cx="60" cy="60" r="52"/>
+          <circle class="score-ring__fill" id="score-ring-fill" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="score-ring__center">
+          <span class="score-ring__value" id="overall-score">—</span>
+          <span class="score-ring__pct" id="overall-score-label">risk</span>
+        </div>
+      </div>
+      <div class="score-banner__text">
+        <div class="score-banner__header-row">
+          <span class="score-banner__eyebrow">Overall Risk Summary</span>
+          <div id="overall-risk-badge"></div>
+        </div>
+        <span class="score-banner__value" id="overall-label">SPPB Total: —</span>
+        <div class="subscores-pill-grid" id="subscores-pill-grid"></div>
+        <span class="score-banner__hint" id="overall-hint"></span>
+      </div>
+    </section>
+
+    <div class="result-grid" id="result-cards"></div>
+
+    <section class="card card--wide">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <div>
+            <h2>What these tests measure</h2>
+            <span class="subtitle">Why each assessment matters clinically</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="measure-grid">
+
+          <div class="measure-tile">
+            <svg class="measure-tile__art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+              <rect x="30" y="8" width="44" height="10" rx="5" fill="#1266b8" opacity=".18"/>
+              <rect x="34" y="16" width="36" height="26" rx="6" fill="#1266b8" opacity=".28"/>
+              <circle cx="52" cy="34" r="9" fill="#1266b8"/>
+              <rect x="46" y="42" width="12" height="22" rx="5" fill="#1266b8" opacity=".85"/>
+              <rect x="45" y="62" width="6" height="20" rx="3" fill="#1266b8"/>
+              <rect x="53" y="62" width="6" height="20" rx="3" fill="#1266b8" opacity=".6"/>
+              <path d="M84 70c8-2 14-8 16-16" stroke="#0d8f8a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M100 54l2 8-8-2" fill="none" stroke="#0d8f8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h3>Chair stand — muscle strength</h3>
+            <p>Rising from a chair five times measures <strong>lower-body strength</strong>, one of the strongest indicators of age-related muscle loss (sarcopenia). Slow completion times suggest the muscles needed for daily independence are weakening.</p>
+            <p class="measure-tile__ref">Healthy reference: 5 repetitions in <strong>≤ 12 seconds</strong></p>
+          </div>
+
+          <div class="measure-tile">
+            <svg class="measure-tile__art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+              <circle cx="58" cy="14" r="8" fill="#1266b8"/>
+              <path d="M58 22v26" stroke="#1266b8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M58 48l-12 22M58 48l13 21" stroke="#1266b8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M58 26l-14 12M58 26l15 10" stroke="#1266b8" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+              <path d="M14 88h92" stroke="#c9d6e4" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>
+              <path d="M14 82v12M106 82v12" stroke="#0d8f8a" stroke-width="3" stroke-linecap="round"/>
+              <text x="60" y="78" text-anchor="middle" font-size="11" fill="#5a6b80" font-family="sans-serif">4 m</text>
+            </svg>
+            <h3>Gait speed — mobility &amp; fall risk</h3>
+            <p>Walking speed over 4 metres is called the <strong>“sixth vital sign”</strong> in geriatric medicine. It predicts future falls, hospitalisation and loss of independence better than almost any other single movement test.</p>
+            <p class="measure-tile__ref">Healthy reference: <strong>≥ 1.0 m/s</strong> at normal pace</p>
+          </div>
+
+          <div class="measure-tile">
+            <svg class="measure-tile__art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+              <circle cx="60" cy="16" r="8" fill="#1266b8"/>
+              <path d="M60 24v24" stroke="#1266b8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M60 48l-8 24M60 48l8 24" stroke="#1266b8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M60 28l-12 10M60 28l12 10" stroke="#1266b8" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+              <ellipse cx="60" cy="86" rx="26" ry="6" fill="#0d8f8a" opacity=".25"/>
+              <ellipse cx="60" cy="86" rx="12" ry="3" fill="#0d8f8a" opacity=".55"/>
+            </svg>
+            <h3>Balance — postural stability</h3>
+            <p>Holding a still stance for 10 seconds reveals how well the <strong>nervous system, vision and muscles</strong> cooperate to keep you upright. Excessive body sway is an early warning sign of fall risk, often before any symptom is noticed.</p>
+            <p class="measure-tile__ref">Healthy reference: minimal visible sway over <strong>10 s</strong></p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="card card--wide">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8h.01M11 12h1v4h1"/>
+            </svg>
+          </div>
+          <div>
+            <h2>What this means</h2>
+            <span class="subtitle">Screening interpretation</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="explanation" id="result-explanation"></div>
+      </div>
+    </section>
+
+    <section class="card card--wide assessment-context-card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Assessment context</h2>
+            <span class="subtitle">Standardized protocol reference</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="context-grid">
+          <div class="context-item">
+            <strong>Tests Included:</strong> 5× Sit-to-Stand · 4-meter Gait Speed · Balance postural sway (camera screen)
+          </div>
+          <div class="context-note">
+            Results are screening indicators and should be interpreted alongside clinical assessment.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer" role="note">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>
+        <path d="M12 8v4M12 16h.01"/>
+      </svg>
+      <p>MEDHA Vision is an AI-assisted screening prototype. Results are not a medical diagnosis and should be reviewed by a qualified healthcare professional.</p>
+    </div>
+
+    <div class="result-actions">
+      {% if flow %}
+      <a class="btn btn-primary btn-lg" id="flow-continue" href="{{ url_for('result') }}" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+        View combined result
+      </a>
+      {% endif %}
+      <button type="button" class="btn btn-secondary btn-lg" id="btn-new-assessment">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>
+        </svg>
+        Re-run tests
+      </button>
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('screen_resume' if flow else 'index') }}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M11 18l-6-6 6-6"/>
+        </svg>
+        {{ 'Back to grip strength' if flow else 'Back to X-ray screening' }}
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>MEDHA — AI-assisted screening prototype</span>
+    <span class="site-footer__local">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      On-device pose analysis · no video uploaded
+    </span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/sppb.js') }}?v=11"></script>
+<script src="{{ url_for('static', filename='js/vision_app.js') }}?v=11"></script>
+<script type="module" src="{{ url_for('static', filename='js/vision.js') }}?v=11"></script>
+</body>
+</html>

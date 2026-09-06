@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDHA — Combined Screening Result</title>
+<meta name="description" content="MEDHA — combined screening report.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=11">
+</head>
+<body>
+
+{% include 'partials/_topbar.html' %}
+
+<main class="page">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 12l2 2 4-4"/>
+        <circle cx="12" cy="12" r="9"/>
+      </svg>
+      Screening complete · all 3 assessments done
+    </div>
+    <h1>Combined screening report</h1>
+    <p>Patient <strong>{{ patient_id }}</strong> · {{ sex }}
+      {% if height_cm and weight_kg %} · {{ '%.0f'|format(height_cm) }} cm · {{ '%.0f'|format(weight_kg) }} kg
+        {% if bmi %} · BMI {{ bmi }}{% endif %}
+      {% endif %}
+      · <span id="result-datetime"></span></p>
+  </div>
+
+  <!-- Risk banner -->
+  <section class="risk-banner risk-{{ risk_level|lower }}" role="region" aria-label="Overall screening result">
+    <div class="risk-banner__badge">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {% if risk_level|lower == 'low' %}
+        <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>
+        <path d="M9 12l2 2 4-4"/>
+        {% else %}
+        <path d="M10.3 3.8L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/>
+        <path d="M12 9v4M12 17h.01"/>
+        {% endif %}
+      </svg>
+    </div>
+    <div class="risk-banner__text">
+      <span class="risk-banner__eyebrow">Combined result of X-ray + grip + mobility</span>
+      <span class="risk-banner__value">{{ risk_level }}</span>
+      <span class="risk-banner__hint">Overall musculoskeletal risk indication</span>
+    </div>
+  </section>
+
+  <!-- Module checklist -->
+  <section class="card">
+    <div class="card__header">
+      <div class="card__header-title">
+        <div class="card__icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Assessments completed</h2>
+          <span class="subtitle">Every module below was performed this session</span>
+        </div>
+      </div>
+    </div>
+    <ul class="module-list">
+      {% for m in combined.modules %}
+      <li class="module-list__item">
+        <svg class="icon module-list__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+        <span class="module-list__name">{{ m.name }}</span>
+        <span class="module-list__status">{{ m.status }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <div class="result-grid">
+
+    <!-- AI X-ray analysis -->
+    <section class="card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Knee X-ray — AI analysis</h2>
+            <span class="subtitle">Real on-device TFLite model</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <figure class="xray-figure">
+          <img class="xray-figure__img" src="{{ url_for('static', filename=xray_image) }}" alt="Uploaded knee X-ray used for screening">
+        </figure>
+        <div class="metric-row">
+          <div>
+            <div class="metric-label">Classification</div>
+            <div class="metric-value xray-class">{{ xray_class|capitalize }}</div>
+          </div>
+          <div>
+            <div class="metric-label">Model confidence</div>
+            <div class="metric-value">{{ '%.0f'|format(confidence * 100) }}%</div>
+          </div>
+        </div>
+        <div class="progress-bar" role="img" aria-label="AI confidence {{ '%.0f'|format(confidence * 100) }} percent">
+          <span class="progress-bar__fill" style="width: {{ '%.0f'|format(confidence * 100) }}%;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grip strength -->
+    <section class="card">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/>
+              <path d="M11 5.5V4a1.5 1.5 0 0 1 3 0v10"/>
+              <path d="M14 12V5a1.5 1.5 0 0 1 3 0v10"/>
+              <path d="M17 9.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4-1.6L5 17"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Grip strength</h2>
+            <span class="subtitle">Maximum voluntary contraction</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="grip-result">
+          <span class="grip-result__value">{{ '%.1f'|format(grip_kg) }}</span>
+          <span class="grip-result__unit">kg</span>
+        </div>
+        {% if grip_source == 'sensor' %}
+        <div class="grip-result__source">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/>
+          </svg>
+          ESP32 load cell (HX711)
+        </div>
+        {% else %}
+        <div class="source-chip source-chip--manual">Manual entry</div>
+        {% endif %}
+        <div class="grip-result__note">Low-grip screening cutoff: {{ '16 kg' if sex == 'Female' else '27 kg' }} for the reported sex.</div>
+      </div>
+    </section>
+
+    <!-- Functional mobility -->
+    <section class="card card--wide">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 7l-7 5 7 5V7z"/>
+              <rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Functional mobility — MedhaVision</h2>
+            <span class="subtitle">SPPB-based chair stand, gait speed and balance tests</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body vision-summary-row">
+        <div class="vision-band vision-band--{{ vision_band }}">
+          {{ {'low': 'Low risk', 'moderate': 'Moderate risk', 'high': 'High risk', 'incomplete': 'Incomplete'}.get(vision_band, '—') }}
+        </div>
+        <div class="vision-sppb">
+          <span class="metric-label">SPPB total</span>
+          <span class="metric-value">{{ vision_sppb or '—' }}</span>
+        </div>
+        <div class="vision-note">Measured with the camera pose tracker — repetitions, walking time and sway come from the patient's real movements.</div>
+      </div>
+    </section>
+
+    <!-- Why this result -->
+    <section class="card card--wide">
+      <div class="card__header">
+        <div class="card__header-title">
+          <div class="card__icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8h.01M11 12h1v4h1"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Why this result?</h2>
+            <span class="subtitle">Screening interpretation summary</span>
+          </div>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="explanation">
+          {% for para in explanation %}
+          <p>{{ para }}</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="disclaimer" role="note">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>
+      <path d="M12 8v4M12 16h.01"/>
+    </svg>
+    <p>MEDHA is an AI-assisted screening prototype. Results are not a medical diagnosis and should be reviewed by a qualified healthcare professional.</p>
+  </div>
+
+  <div class="result-actions">
+    <form action="{{ url_for('reset_screening') }}" method="post">
+      <button type="submit" class="btn btn-primary btn-lg">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Start new screening
+      </button>
+    </form>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>MEDHA — AI-assisted screening prototype</span>
+    <span class="site-footer__local">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      Local inference, on-device data
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var el = document.getElementById('result-datetime');
+    if (el) {
+      el.textContent = new Date().toLocaleString([], {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

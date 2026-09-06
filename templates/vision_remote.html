@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDHA Vision — Operator Remote</title>
+<style>
+  :root { --bg:#f2f6fa; --card:#fff; --ink:#14293f; --muted:#5c6b7a; --border:#e1e8f0;
+          --primary:#1266b8; --teal:#0d8f8a; --green:#168a50; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 18px 48px; }
+  .head { text-align:center; margin-bottom:22px; }
+  .head h1 { font-size:20px; margin:0 0 4px; letter-spacing:.02em; }
+  .head p { margin:0; font-size:13px; color:var(--muted); }
+  .pad { width:100%; max-width:420px; display:flex; flex-direction:column; gap:14px; }
+  button {
+    font-family:inherit; border:none; border-radius:16px; padding:22px;
+    font-size:19px; font-weight:800; color:#fff; cursor:pointer;
+    box-shadow:0 4px 14px rgba(20,41,63,.14); transition:transform .06s ease, opacity .15s ease;
+  }
+  button:active { transform:scale(.97); }
+  button:disabled { opacity:.45; }
+  #b-start { background:linear-gradient(160deg,#1266b8,#0d8f8a); }
+  #b-done  { background:#c77d12; }
+  #b-stop  { background:#c53030; }
+  .status { text-align:center; font-size:13.5px; color:var(--muted); min-height:20px; }
+  .note { max-width:420px; font-size:12.5px; color:var(--muted); text-align:center; line-height:1.55; margin-top:18px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>MEDHA Vision — Operator Remote</h1>
+    <p>Control the assessment screen from here</p>
+  </div>
+
+  <div class="pad">
+    <button id="b-start">START TEST</button>
+    <button id="b-stop">STOP / STOP WALK</button>
+    <button id="b-done">FINISH TEST</button>
+    <div class="status" id="status">Ready.</div>
+  </div>
+
+  <p class="note">Keep this page open on your phone (same Wi-Fi as the laptop).
+  Buttons send timing commands to the MedhaVision page. Repetitions are always
+  counted automatically from real body movement — there is no manual counter.</p>
+
+<script>
+  const status = document.getElementById('status');
+  async function send(action) {
+    try {
+      const r = await fetch('/api/vision/cmd', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      const j = await r.json();
+      status.textContent = j.success ? `Sent: ${action}` : 'Failed to send.';
+    } catch (e) {
+      status.textContent = 'Not connected to the MEDHA server.';
+    }
+  }
+  const bind = (id, action) => document.getElementById(id)
+    .addEventListener('click', () => send(action), { passive: true });
+  bind('b-start', 'start');
+  bind('b-stop', 'stop');
+  bind('b-done', 'done');
+</script>
+</body>
+</html>
