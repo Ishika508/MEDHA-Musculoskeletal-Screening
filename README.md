@@ -42,7 +42,7 @@ These are enforced in code, not just on the UI:
   scaled through shoulder width, with thresholds calibrated to the pose
   sensor's noise floor so a steady healthy stance scores 4/4.
 
-## Run it (for judges)
+## Run it
 
 Requires **Python 3.10+** and **Windows/macOS/Linux**:
 
